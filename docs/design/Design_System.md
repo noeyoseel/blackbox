@@ -170,7 +170,7 @@ fontSize: 13px → 12.5px → 12px (never below 12px)
 - Color: `--color-fossil` or inherit text color. `--color-signal` reserved for exactly one icon concept: "reconnection/discovery" (arc + dot).
 
 ### 8.7 Illustration Rule
-- No illustrations, no stock icon packs, no decorative character art, no gradients-as-backgrounds.
+- No illustrations, no stock icon packs, no decorative character art, no gradients-as-backgrounds. The Interest Map glow (8.10) is not decoration: it is drawn from real point density.
 - Visual interest comes only from real content (bookmark text, insight sentences) and data diagrams built from the brand's own vocabulary: thin lines, dots, arcs — matching the logomark grammar.
 
 ### 8.8 Empty State
@@ -180,6 +180,17 @@ fontSize: 13px → 12.5px → 12px (never below 12px)
 ### 8.9 Loading State
 - No spinners. Single dot pulses opacity `25%→100%→25%` over `600ms`, ease-in-out, infinite.
 - No rotation, no bounce — the motion should read as "thinking," not "processing."
+
+### 8.10 Interest Map
+- One dot = one bookmark, at its precomputed UMAP position. Both axes share one scale; zoom and pan never change relative distances. Dot size and brightness vary for texture only and carry no meaning (the map guide says so).
+- Colors: only the 5 largest interests get a hue — `#EDC895` `#4C8AA9` `#B8A2CC` `#9AAC73` `#AE6C6F`. All other interests use `#A8A399`; unclassified bookmarks are hollow `#77746E` rings. Minor interests are never hidden.
+- Glow follows the density of the interest's own dots, fades out with no visible edge, and stays quieter than the dots.
+- Labels show one keyword from the existing interest name: the first that no other top interest shares, else the first. The full name appears on hover/selection and in `aria-label`. Hide a label rather than let it overlap another.
+- Selecting an interest dims the rest to 50%, never out of sight.
+- Phone: the whole map fits the first view; tapping an interest zooms in, tapping a dot opens the preview at the bottom. One finger scrolls the page at overview and pans the map once zoomed.
+- The canvas redraws only while something is changing.
+
+---
 
 ## 9. Accessibility Rules
 
@@ -195,7 +206,7 @@ fontSize: 13px → 12.5px → 12px (never below 12px)
 ## 10. Non-negotiables (quick checklist for PR review)
 
 - [ ] No `box-shadow` except modal top-highlight.
-- [ ] No color outside the 6-token palette.
+- [ ] No color outside the 6-token palette (Interest Map data colors, 8.10, are the only exception).
 - [ ] No comparison-to-others UI copy or metric.
 - [ ] No streak/urgency/guilt re-engagement pattern.
 - [ ] Fraunces used only where emotional weight is intended (never in chrome/nav/buttons).

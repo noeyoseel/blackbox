@@ -15,13 +15,14 @@
     --font-display: 'Fraunces', serif;
 
     /* Interest Map — 상위 5개 cluster에만 쓰는 구분 색. 152개 전부에 색을 주지 않는다.
-       기존 --accent(시그널 컬러)를 1위 cluster에 그대로 쓰고, 나머지는 같은 채도/명도대의
-       muted한 색으로 맞춰 어두운 배경과 어울리게 골랐다. */
-    --cluster-color-1: #C17F3E; /* = --accent */
-    --cluster-color-2: #6FA3B7;
-    --cluster-color-3: #A985AE;
-    --cluster-color-4: #95A86E;
-    --cluster-color-5: #C98080;
+       차분한 저채도를 지키면서, 서로(색각 이상 포함) 구분되도록 명도 차이를 벌린 값이다. */
+    --cluster-color-1: #EDC895;
+    --cluster-color-2: #4C8AA9;
+    --cluster-color-3: #B8A2CC;
+    --cluster-color-4: #9AAC73;
+    --cluster-color-5: #AE6C6F;
+    --cluster-color-rest: #A8A399;  /* 그 밖의 관심사 */
+    --cluster-color-noise: #77746E; /* 미분류 */
 }
 * { box-sizing: border-box; }
 body {
@@ -973,57 +974,170 @@ a { color: inherit; }
 /* Interest Map — blackbox의 핵심 탐색 경험. "clustering 결과 화면"이 아니라
    "관심사 지형을 발견/탐색하는 공간"으로 보이게 하는 게 목표라, 여기서는 카드/숫자를
    늘리지 않고 2D map을 가장 큰 시각적 비중으로 둔다. */
-.interest-map-stat-line { font-size: 15px; color: var(--muted); margin: 4px 0 0; }
-.interest-map-hint { float: right; font-size: 12px; color: var(--muted); font-weight: 400; }
-.interest-map-canvas-wrap {
-    position: relative;
-    background: var(--card);
-    border: 0.5px solid var(--line);
-    border-radius: 4px;
-    padding: 16px;
-    margin-bottom: 8px;
-}
-.interest-map-hero { padding: 20px; margin-top: 8px; }
-#interest-map-canvas { display: block; width: 100%; max-width: 100%; height: auto; cursor: default; aspect-ratio: 1000 / 560; }
-.interest-map-canvas-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 10px;
-    font-size: 12px;
-}
-.interest-map-hint-static { color: var(--muted-2); }
-.interest-map-tooltip {
-    position: absolute;
-    z-index: 5;
-    max-width: 260px;
-    background: var(--ink);
-    color: var(--bg);
-    font-size: 12px;
-    line-height: 1.5;
-    padding: 8px 10px;
-    border-radius: 4px;
-    pointer-events: none;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.18);
-}
-.interest-map-tooltip .cluster-label { display: block; margin-top: 4px; color: #8A5420; font-weight: 600; }
-.interest-map-tooltip .hint-label { display: block; margin-top: 2px; color: #5F5747; font-size: 11px; }
+html:has(.interest-map) { overflow-x: clip; }
+.interest-map { position: relative; margin: -28px calc(50% - 50vw) 56px; }
+.interest-map-stage { position: relative; height: clamp(600px, 88vh, 900px); }
+.interest-map-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.interest-map-canvas, .interest-map-label { touch-action: var(--map-touch-action, pan-y); }
+.interest-map-canvas:focus { outline: none; }
+.interest-map-canvas:focus-visible { outline: 1px solid var(--accent); outline-offset: -8px; }
+.interest-map button:focus-visible,
+.interest-map a:focus-visible,
+.interest-map summary:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
 
-.interest-map-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 16px;
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 0.5px solid var(--line);
-    font-size: 12px;
-    color: var(--ink-soft);
+.interest-map-head { position: absolute; top: 52px; left: max(24px, calc(50% - 416px)); pointer-events: none; }
+.interest-map-head h1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 46px;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    margin: 14px 0 16px;
+    text-wrap: balance;
 }
-.interest-map-legend-item { display: inline-flex; align-items: center; gap: 6px; }
-.interest-map-legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-.interest-map-legend-muted { color: var(--muted); }
-.interest-map-legend-dot-muted { background: var(--muted-2); opacity: 0.5; }
-.interest-map-legend-dot-hollow { background: none; border: 1px solid var(--muted-2); }
+.interest-map-eyebrow { font-size: 11px; letter-spacing: 1.8px; color: var(--muted); margin: 0; }
+.interest-map-desc { font-size: 14px; color: var(--ink-soft); margin: 0; word-break: keep-all; }
+.interest-map-guide { font-size: 13px; color: var(--muted); margin: 6px 0 0; word-break: keep-all; }
+
+.interest-map-labels { position: absolute; inset: 0 0 auto; height: 0; z-index: 2; }
+.interest-map-label {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 4px 6px;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    cursor: pointer;
+    text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg);
+    transition: opacity 0.3s ease, color 0.3s ease;
+}
+.interest-map-label::before,
+.interest-map-legend-body i {
+    content: "";
+    display: inline-block;
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--dot);
+}
+.interest-map-label::before { margin-right: 7px; vertical-align: 1px; }
+.interest-map-label:hover { color: var(--ink); }
+.interest-map-label.on { color: var(--ink); font-weight: 600; }
+.interest-map-label.off { opacity: 0.6; }
+
+.interest-map-tools { display: none; position: absolute; z-index: 3; right: 16px; bottom: 60px; gap: 4px; }
+.interest-map.zoomable .interest-map-tools { display: flex; }
+.interest-map-tools button {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--raised);
+    color: var(--ink-soft);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+.interest-map-tools svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.5; fill: none; }
+.interest-map-tools [data-zoom="all"] { visibility: hidden; }
+.interest-map.zoomed .interest-map-tools [data-zoom="all"] { visibility: visible; }
+
+.interest-map-card {
+    position: absolute;
+    z-index: 4;
+    width: 248px;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--raised);
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.55;
+    pointer-events: none;
+}
+.interest-map-card img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--card); }
+.interest-map-card .in { padding: 12px 14px 14px; }
+.interest-map-card p { margin: 0; overflow-wrap: anywhere; }
+.interest-map-card .by { font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+
+.interest-map-foot {
+    position: absolute;
+    z-index: 3; /* 펼친 "지도 읽는 법"이 라벨 위에 오게 한다 */
+    bottom: 0;
+    left: max(24px, calc(50% - 416px));
+    right: max(24px, calc(50% - 416px));
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    pointer-events: none;
+}
+.interest-map-foot > * { pointer-events: auto; }
+.interest-map-caption { width: 290px; font-size: 13px; line-height: 1.6; color: var(--muted); word-break: keep-all; }
+.interest-map-caption.idle { width: auto; }
+.interest-map-caption p { margin: 0; }
+.interest-map-caption .stats { font-size: 14px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.interest-map-caption .stats span + span { margin-left: 18px; }
+.interest-map-caption .name { font-size: 16px; font-weight: 600; line-height: 1.4; color: var(--ink); }
+.interest-map-caption .rep {
+    margin-top: 8px;
+    color: var(--ink-soft);
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+.interest-map-caption .rep span { color: var(--muted); margin-right: 4px; }
+.interest-map-caption .row { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; }
+.interest-map-caption .tap { display: flex; gap: 12px; align-items: flex-start; }
+.interest-map-caption .tap img { flex: none; width: 84px; height: 84px; object-fit: cover; border-radius: 4px; }
+.interest-map-caption .tap .rep { margin-top: 2px; -webkit-line-clamp: 3; }
+.interest-map-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--muted);
+    text-underline-offset: 4px;
+    cursor: pointer;
+}
+
+.interest-map-legend { max-width: 300px; font-size: 12px; color: var(--muted); }
+.interest-map-legend summary { cursor: pointer; list-style: none; text-align: right; padding: 6px 0; color: var(--ink-soft); }
+.interest-map-legend summary::-webkit-details-marker { display: none; }
+.interest-map-legend[open] { background: var(--bg); padding: 12px 0 0 16px; }
+.interest-map-legend-body { line-height: 1.6; word-break: keep-all; }
+.interest-map-legend-body button,
+.interest-map-legend-body div { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; }
+.interest-map-legend-body button {
+    width: 100%;
+    min-height: 28px;
+    border: 0;
+    background: none;
+    color: var(--ink-soft);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.interest-map-legend-body button:hover { color: var(--ink); }
+.interest-map-legend-body i.ring { background: none; border: 1px solid var(--cluster-color-noise); }
+.interest-map-legend-body .n { margin-left: auto; padding-left: 12px; font-variant-numeric: tabular-nums; }
+.interest-map-legend-body p { margin: 8px 0 0; }
+
 .interest-map-featured {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
@@ -1176,15 +1290,36 @@ a { color: inherit; }
 .interest-map-noise-link { margin-bottom: 24px; }
 
 @media (max-width: 720px) {
-    .interest-map-hero { padding: 12px; }
-    #interest-map-canvas { aspect-ratio: 1 / 1; }
+    .interest-map { margin-top: 0; }
+    .interest-map-stage { height: auto; display: flex; flex-direction: column; }
+    .interest-map-head { position: static; padding: 12px 16px 0; }
+    .interest-map-head h1 { font-size: 34px; margin: 10px 0 12px; }
+    .interest-map-guide { margin-top: 4px; }
+    .interest-map-canvas { position: relative; inset: auto; order: 2; flex: none; }
+    .interest-map.zoomed .interest-map-canvas {
+        mask-image: linear-gradient(transparent, #000 28px, #000 calc(100% - 28px), transparent);
+    }
+    .interest-map-label { min-height: 30px; font-size: 12px; padding: 2px 5px; }
+    .interest-map-label::after { content: ""; position: absolute; inset: -7px -4px; } /* 터치 영역 44px */
+    .interest-map-tools { position: relative; order: 1; top: 8px; right: auto; bottom: auto; height: 0; padding: 0 16px; justify-content: flex-end; }
+    .interest-map-card { display: none; }
+    .interest-map-foot { display: contents; }
+    /* 지도를 보는 동안 선택한 내용이 항상 화면 아래에 보이게 한다. */
+    .interest-map-caption { position: sticky; bottom: 0; z-index: 3; width: auto; padding: 10px 16px 12px; background: var(--bg); }
+    .interest-map-caption .stats span + span { margin-left: 14px; }
+    .interest-map-caption .row { margin-top: 2px; }
+    .interest-map-link { min-height: 44px; }
+    .interest-map-legend, .interest-map-legend[open] { max-width: none; padding: 0 16px; }
+    .interest-map-legend summary { text-align: left; min-height: 44px; padding: 12px 0; }
+    .interest-map-legend-body button { min-height: 44px; align-items: center; }
     .interest-map-cluster-list { max-height: 400px; }
     .interest-map-featured { grid-template-columns: 1fr 1fr; }
-    .interest-map-canvas-footer { flex-direction: column; align-items: flex-start; gap: 8px; }
-    #interest-map-clear-selection { align-self: flex-start; }
 }
 
 @media (max-width: 420px) {
     .interest-map-featured { grid-template-columns: 1fr; }
-    .interest-map-legend { gap: 6px 10px; font-size: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .interest-map-label { transition: none; }
 }
