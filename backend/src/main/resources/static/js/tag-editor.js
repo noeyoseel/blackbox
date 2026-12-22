@@ -14,7 +14,7 @@ function bindTagEditors(root) {
         (el) => el.textContent
       );
       input.value = currentTags.join(", ");
-      const showing = editRow.style.display !== "none";
+      const showing = getComputedStyle(editRow).display !== "none";
       editRow.style.display = showing ? "none" : "flex";
       if (!showing) input.focus();
     });
