@@ -36,7 +36,8 @@ Derived constraints (enforce in code review):
 Rules:
 - 6 core colors total. No new hues without a design-system PR.
 - `--color-signal` is reserved for: (a) AI-generated insight cards, (b) "reconnection" states (old↔now), (c) primary CTA fill, (d) focus ring. Not for generic emphasis.
-- Dark surface (`dusk`) and light surface (`parchment`) are both first-class — implement both, tokens above already split by surface.
+- The app renders on `dusk` by default.
+- On dark cards, muted text is `#A3987F` (fossil lightened for contrast) and form errors are `#DB7A62`.
 
 ## 2. Design Tokens — Spacing
 

@@ -1,27 +1,27 @@
 :root {
-    /* blackbox design-system tokens — see blackbox-design-system.md §1 */
-    --bg: #F5F2EA;        /* parchment */
-    --ink: #0F0E0B;       /* dusk, used as primary text on parchment */
-    --ink-soft: #3C3930;  /* sediment */
-    --muted: #8A7F6A;     /* fossil */
-    --muted-2: #8A7F6A;   /* fossil */
-    --line: #E8E4D9;      /* border-light */
+    /* blackbox design-system tokens (다크 기본) — docs/design/Design_System.md §1 */
+    color-scheme: dark;
+    --bg: #0F0E0B;        /* dusk */
+    --ink: #F5F2EA;       /* parchment, 본문 */
+    --ink-soft: #D3C9B0;  /* thread */
+    --muted: #A3987F;     /* fossil을 어두운 카드 위 대비에 맞춰 밝힌 값 */
+    --muted-2: #A3987F;
+    --line: #3C3930;      /* sediment */
     --accent: #C17F3E;    /* signal */
-    --accent-tint: rgba(193,127,62,0.12);
-    --error: #B5543E;
-    --card: #ffffff;
-    --dusk: #13120F;
-    --thread: #D3C9B0;
+    --accent-tint: rgba(193,127,62,0.16);
+    --error: #DB7A62;
+    --card: #161410;      /* surface-1 */
+    --raised: #1E1B14;    /* surface-2 */
     --font-display: 'Fraunces', serif;
 
     /* Interest Map — 상위 5개 cluster에만 쓰는 구분 색. 152개 전부에 색을 주지 않는다.
        기존 --accent(시그널 컬러)를 1위 cluster에 그대로 쓰고, 나머지는 같은 채도/명도대의
-       muted한 색으로 맞춰 parchment 톤과 어울리게 골랐다. */
+       muted한 색으로 맞춰 어두운 배경과 어울리게 골랐다. */
     --cluster-color-1: #C17F3E; /* = --accent */
-    --cluster-color-2: #4C7A8C;
-    --cluster-color-3: #7A5C7E;
-    --cluster-color-4: #6B7A4C;
-    --cluster-color-5: #A15C5C;
+    --cluster-color-2: #6FA3B7;
+    --cluster-color-3: #A985AE;
+    --cluster-color-4: #95A86E;
+    --cluster-color-5: #C98080;
 }
 * { box-sizing: border-box; }
 body {
@@ -40,10 +40,8 @@ body {
     margin-bottom: 28px;
 }
 .logo { display: flex; align-items: center; gap: 10px; }
-.logo svg .logo-page-back { stroke: var(--ink-soft); }
-.logo svg .logo-page-front { stroke: var(--ink); }
-.logo svg .logo-thread { stroke: var(--accent); fill: var(--accent); }
-.logo svg .logo-text-line { stroke: var(--ink-soft); }
+.logo svg .logo-light { fill: var(--ink); }
+.logo svg .logo-door { fill: var(--bg); stroke: var(--ink); }
 .search-form { flex: 1; max-width: 320px; margin: 0 16px; }
 .search-input {
     width: 100%;
@@ -74,7 +72,7 @@ body {
     letter-spacing: -0.8px;
 }
 .wordmark-black { color: var(--ink); }
-.wordmark-box { color: var(--muted-2); }
+.wordmark-box { color: var(--ink); }
 h1 {
     font-size: 30px;
     font-weight: 700;
@@ -537,7 +535,7 @@ a { color: inherit; }
 .bx-modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(44,42,36,0.35);
+    background: rgba(0,0,0,0.6);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -600,7 +598,7 @@ a { color: inherit; }
 .bx-lightbox-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(44,42,36,0.85);
+    background: rgba(0,0,0,0.88);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -629,13 +627,13 @@ a { color: inherit; }
 .bx-lightbox-counter {
     font-family: inherit;
     font-size: 13px;
-    color: var(--bg);
+    color: var(--ink);
     opacity: 0.7;
 }
 .bx-lightbox-link {
     font-family: inherit;
     font-size: 13px;
-    color: var(--bg);
+    color: var(--ink);
     opacity: 0.85;
     text-decoration: none;
 }
@@ -649,7 +647,7 @@ a { color: inherit; }
     border-radius: 50%;
     border: none;
     background: rgba(245,242,234,0.12);
-    color: var(--bg);
+    color: var(--ink);
     font-size: 26px;
     line-height: 1;
     cursor: pointer;
@@ -768,8 +766,9 @@ a { color: inherit; }
     top: 12px;
     z-index: 100;
     gap: 10px;
-    background: var(--ink);
-    color: var(--bg);
+    background: var(--raised);
+    color: var(--ink);
+    border: 1px solid var(--line);
     border-radius: 6px;
     padding: 12px 16px;
     margin-bottom: 14px;
@@ -780,7 +779,7 @@ a { color: inherit; }
 .organize-actionbar button {
     font-family: inherit;
     font-size: 12px;
-    color: var(--bg);
+    color: var(--ink);
     background: rgba(245,242,234,0.12);
     border: 0.5px solid rgba(245,242,234,0.3);
     border-radius: 4px;
@@ -804,7 +803,7 @@ a { color: inherit; }
     align-self: flex-start;
     font-family: inherit;
     font-size: 12px;
-    color: var(--bg);
+    color: var(--ink);
     opacity: 0.8;
     background: none;
     border: none;
@@ -822,7 +821,7 @@ a { color: inherit; }
 }
 .organize-classify-panel.visible { display: flex; }
 .organize-classify-item { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.organize-classify-label { font-size: 12px; color: var(--bg); opacity: 0.7; min-width: 60px; }
+.organize-classify-label { font-size: 12px; color: var(--ink); opacity: 0.7; min-width: 60px; }
 .organize-classify-item input {
     font-family: inherit;
     font-size: 12px;
@@ -1007,8 +1006,8 @@ a { color: inherit; }
     pointer-events: none;
     box-shadow: 0 4px 12px rgba(0,0,0,0.18);
 }
-.interest-map-tooltip .cluster-label { display: block; margin-top: 4px; color: var(--accent-tint); font-weight: 600; }
-.interest-map-tooltip .hint-label { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
+.interest-map-tooltip .cluster-label { display: block; margin-top: 4px; color: #8A5420; font-weight: 600; }
+.interest-map-tooltip .hint-label { display: block; margin-top: 2px; color: #5F5747; font-size: 11px; }
 
 .interest-map-legend {
     display: flex;
